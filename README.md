@@ -60,10 +60,6 @@ testes/
     pequeno_listaA.txt           - 5 bairros, 12 vias
     grande_listaA.txt            - 10 bairros, 31 vias
 visualizacao.html                - Visualizacao interativa (BFS/DFS passo a passo)
-relatorio.html                   - Relatorio curto (abrir no navegador -> Ctrl+P -> PDF)
-perguntas-visualizacao.html      - Perguntas sobre a visualizacao
-perguntas-codigo.html            - Perguntas sobre o codigo Java
-roteiro-apresentacao.html        - Roteiro para apresentacao
 ```
 
 ## Como executar

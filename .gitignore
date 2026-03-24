@@ -12,9 +12,6 @@ out/
 # Claude Code
 .claude/
 
-# Enunciado do professor
-Prova_Av1_Grafos.pdf
-
 # OS
 Thumbs.db
 .DS_Store

@@ -13,10 +13,6 @@ testes/
     pequeno_listaA.txt           - 5 bairros, 12 vias (D, ponderado, maioria bidirecional)
     grande_listaA.txt            - 10 bairros, 31 vias (D, ponderado, maioria bidirecional)
 visualizacao.html                - Apresentação visual interativa (BFS/DFS passo a passo)
-perguntas-visualizacao.html      - Perguntas sobre a visualização (abrir no navegador → Ctrl+P → PDF)
-perguntas-codigo.html            - Perguntas sobre o código Java (abrir no navegador → Ctrl+P → PDF)
-relatorio.html                   - Relatório curto (abrir no navegador → Ctrl+P → PDF)
-roteiro-apresentacao.html        - Roteiro/briefing para a apresentação ao professor
 README.md                        - Documentação do projeto (cenário, consultas, execução)
 CLAUDE.md                        - Instruções internas do projeto
 .gitignore                       - Arquivos ignorados pelo Git
