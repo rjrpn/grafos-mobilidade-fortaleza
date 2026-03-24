@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roteiro de Apresentação — Prova Prática de Grafos</title>
+    <style>
+        @page {
+            margin: 1.5cm 1.8cm;
+            size: A4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 10.5pt;
+            line-height: 1.5;
+            color: #1a1a2e;
+            padding: 1.5cm 2cm;
+            max-width: 210mm;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 18px;
+            border-bottom: 3px solid #e94560;
+            padding-bottom: 12px;
+        }
+
+        header h1 {
+            font-size: 17pt;
+            color: #e94560;
+            margin-bottom: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 9.5pt;
+            color: #555;
+        }
+
+        h2 {
+            font-size: 12pt;
+            color: #e94560;
+            margin-top: 16px;
+            margin-bottom: 6px;
+            border-left: 4px solid #e94560;
+            padding-left: 10px;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-size: 10.5pt;
+            color: #1a1a2e;
+            margin-top: 10px;
+            margin-bottom: 4px;
+        }
+
+        p, li { margin-bottom: 3px; }
+
+        ul, ol {
+            margin-left: 18px;
+            margin-bottom: 6px;
+        }
+
+        /* Time badge */
+        .time-badge {
+            display: inline-block;
+            background: #e94560;
+            color: #fff;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 1px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        /* Checklist */
+        .checklist {
+            list-style: none;
+            margin-left: 0;
+            margin-bottom: 8px;
+        }
+
+        .checklist li {
+            padding: 2px 0 2px 24px;
+            position: relative;
+        }
+
+        .checklist li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 5px;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #e94560;
+            border-radius: 3px;
+        }
+
+        /* Steps */
+        .step {
+            margin-bottom: 8px;
+            padding: 6px 10px;
+            border-left: 3px solid #e94560;
+            background: #fafafa;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .step-header {
+            font-weight: bold;
+            font-size: 10pt;
+            color: #e94560;
+            margin-bottom: 2px;
+        }
+
+        .step-action {
+            font-size: 9.5pt;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .step-speak {
+            font-size: 9.5pt;
+            color: #555;
+            font-style: italic;
+        }
+
+        .step-speak::before {
+            content: '\1F4AC ';
+        }
+
+        /* Tip box */
+        .tip {
+            background: #fff8e1;
+            border: 1px solid #ffd54f;
+            border-radius: 5px;
+            padding: 5px 10px;
+            font-size: 9.5pt;
+            margin: 6px 0;
+            color: #6d5e00;
+        }
+
+        .tip::before {
+            content: 'Dica: ';
+            font-weight: bold;
+        }
+
+        /* Code inline */
+        code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: #f0f0f0;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 9.5pt;
+        }
+
+        /* Summary table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 6px 0 10px;
+            font-size: 9.5pt;
+        }
+
+        th {
+            background: #e94560;
+            color: #fff;
+            padding: 4px 8px;
+            text-align: left;
+            font-size: 9pt;
+        }
+
+        td {
+            padding: 3px 8px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: top;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        /* Page break hints */
+        .page-break {
+            page-break-before: always;
+        }
+
+        @media print {
+            body { padding: 0; }
+            .tip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .time-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            tr:nth-child(even) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .step { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .checklist li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Roteiro de Apresentação</h1>
+    <p>Prova Prática — Teoria dos Grafos &bull; Mobilidade Urbana em Fortaleza</p>
+</header>
+
+<!-- ===== BEFORE ===== -->
+<h2>Antes da Chegada do Professor</h2>
+
+<p>Garantir que tudo esteja pronto <strong>antes</strong> de o professor chegar à sua mesa:</p>
+
+<ul class="checklist">
+    <li>IntelliJ aberto com <code>Main.java</code> e <code>Grafo.java</code> visíveis</li>
+    <li>Terminal aberto na pasta <code>src/</code> com os <code>.class</code> já compilados (<code>javac Grafo.java Main.java</code>)</li>
+    <li>Navegador com <code>visualizacao.html</code> carregado e grafo visível</li>
+    <li>Abas extras no navegador com <code>perguntas-visualizacao.html</code> e <code>perguntas-codigo.html</code> para consulta rápida</li>
+</ul>
+
+<div class="tip">Compile antes! Se precisar recompilar na hora, o comando é: <code>javac Grafo.java Main.java</code></div>
+
+<!-- ===== FASE 1 ===== -->
+<h2>Fase 1 — Abertura <span class="time-badge">~1 min</span></h2>
+
+<div class="step">
+    <div class="step-header">Apresentar o cenário</div>
+    <div class="step-action">Mostre rapidamente os dois arquivos de teste no IntelliJ ou no terminal.</div>
+    <div class="step-speak">"O cenário é mobilidade urbana em Fortaleza. O grafo é direcionado e ponderado — cada aresta representa uma via com peso igual à distância em quilômetros."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">Explicar por que direcionado</div>
+    <div class="step-action">Apontar que a maioria das vias é mão dupla (duas arestas opostas), mas algumas são mão única (uma aresta só).</div>
+    <div class="step-speak">"Usamos grafo direcionado porque permite modelar tanto vias de mão dupla — representadas por duas arestas em sentidos opostos — quanto vias de mão única, com apenas uma aresta."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">Dois testes</div>
+    <div class="step-speak">"Temos dois testes: o pequeno com 5 bairros e 12 vias, e o grande com 10 bairros e 31 vias."</div>
+</div>
+
+<!-- ===== FASE 2 ===== -->
+<h2>Fase 2 — Execução Java <span class="time-badge">~3 min</span></h2>
+
+<div class="step">
+    <div class="step-header">Executar o teste pequeno</div>
+    <div class="step-action">No terminal, executar:</div>
+    <p><code>java Main ../testes/urbano/pequeno_listaA.txt 0 4</code></p>
+</div>
+
+<div class="step">
+    <div class="step-header">Comentar propriedades</div>
+    <div class="step-speak">"O grafo tem |V| = 5 vértices, |E| = 12 arestas, densidade 0,60 — relativamente denso. Todos os vértices são alcançáveis a partir de s = 0, e a altura da BFS é 3."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">Comentar BFS</div>
+    <div class="step-speak">"A BFS encontrou o caminho mais curto de s = 0 (Centro) até t = 4 (Meireles): Centro → Aldeota → Fátima → Meireles, com 3 arestas. Lembrando que a BFS encontra o menor número de arestas, não o menor peso."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">Comentar DFS</div>
+    <div class="step-speak">"A DFS detectou ciclo — há arestas de retorno (back edges), o que é esperado numa malha viária urbana."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">Comentar consulta investigativa</div>
+    <div class="step-speak">"Na parte investigativa, os top-3 hubs são os bairros com maior grau total. A centralidade de proximidade (closeness) mostra que Aldeota é o bairro mais central com valor 1,25."</div>
+</div>
+
+<div class="tip">Se o professor pedir, execute também o grande: <code>java Main ../testes/urbano/grande_listaA.txt 0 9</code>. Dados: |V|=10, |E|=31, densidade 0,3444, altura 3. Top-3 hubs: Aldeota, Fátima e Dionísio Torres (grau 8). Centralidade: Fátima (1,33). Praia de Iracema (índice 5) alcança apenas 7 dos 10 bairros.</div>
+
+<!-- ===== FASE 3 ===== -->
+<h2>Fase 3 — Visualização <span class="time-badge">~3 min</span></h2>
+
+<div class="step">
+    <div class="step-header">Mostrar o grafo e propriedades</div>
+    <div class="step-action">Alterne para o navegador com <code>visualizacao.html</code>. Mostre o painel de propriedades à esquerda.</div>
+    <div class="step-speak">"Aqui temos a visualização interativa. À esquerda ficam as propriedades do grafo e os controles."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">Executar BFS animada</div>
+    <div class="step-action">Selecione origem e destino e clique em "Executar BFS".</div>
+    <div class="step-speak">"Os vértices amarelos são os descobertos, os verdes são os finalizados, e o caminho encontrado aparece em rosa."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">Resetar e executar DFS</div>
+    <div class="step-action">Clique em "Reset" e depois "Executar DFS".</div>
+    <div class="step-speak">"Na DFS, podemos ver a exploração em profundidade. Quando um ciclo é detectado, a aresta de retorno aparece em vermelho."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">Mudar a origem</div>
+    <div class="step-action">Altere o vértice s no seletor e observe as propriedades atualizarem.</div>
+    <div class="step-speak">"Mudando a origem, as propriedades se recalculam dinamicamente — a altura e os vértices alcançáveis podem mudar."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">Mostrar seção investigativa</div>
+    <div class="step-action">Role até a seção de consulta investigativa no painel lateral.</div>
+    <div class="step-speak">"Aqui temos os hubs, a centralidade de proximidade e a análise de alcançabilidade."</div>
+</div>
+
+<!-- ===== FASE 4 ===== -->
+<h2 class="page-break">Fase 4 — Código-fonte (se perguntado) <span class="time-badge">~2 min</span></h2>
+
+<div class="step">
+    <div class="step-header">Lista de adjacência</div>
+    <div class="step-action">Mostre a declaração <code>List&lt;int[]&gt;[] adj</code> em <code>Grafo.java</code>.</div>
+    <div class="step-speak">"A representação interna é lista de adjacência. Cada posição do array é um <code>List&lt;int[]&gt;</code> onde cada <code>int[]</code> guarda o destino e o peso."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">BFS com fila</div>
+    <div class="step-action">Mostre o método BFS em <code>Grafo.java</code>.</div>
+    <div class="step-speak">"A BFS usa um <code>LinkedList</code> como fila (Queue). A cada iteração, desenfileira um vértice e enfileira os vizinhos não visitados."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">DFS com 3 cores</div>
+    <div class="step-action">Mostre o método DFS recursivo.</div>
+    <div class="step-speak">"A DFS usa 3 cores: branco (não visitado), cinza (em processamento) e preto (finalizado). Se encontramos um vizinho cinza, há ciclo — é uma aresta de retorno."</div>
+</div>
+
+<div class="step">
+    <div class="step-header">Detecção automática de formato</div>
+    <div class="step-action">Mostre o trecho de leitura em <code>Main.java</code>.</div>
+    <div class="step-speak">"O programa detecta o formato automaticamente pela primeira linha: se tem 3 valores é Formato A (lista de arestas), se tem 2 é Formato B (matriz de adjacência)."</div>
+</div>
+
+<!-- ===== FASE 5 ===== -->
+<h2>Fase 5 — Perguntas do Professor</h2>
+
+<p>Tabela de referência rápida com os tópicos mais prováveis:</p>
+
+<table>
+    <tr>
+        <th style="width: 30%;">Pergunta / Tópico</th>
+        <th>Resposta resumida</th>
+    </tr>
+    <tr>
+        <td><strong>BFS vs DFS</strong></td>
+        <td>BFS usa fila e explora em largura (nível a nível); DFS usa pilha/recursão e explora em profundidade. BFS encontra menor número de arestas; DFS detecta ciclos.</td>
+    </tr>
+    <tr>
+        <td><strong>Complexidade</strong></td>
+        <td>Ambas são O(V + E) — visitamos cada vértice e cada aresta uma vez.</td>
+    </tr>
+    <tr>
+        <td><strong>Por que BFS = caminho mínimo?</strong></td>
+        <td>Porque a BFS descobre os vértices em ordem crescente de distância (em número de arestas). O primeiro caminho encontrado é o mais curto.</td>
+    </tr>
+    <tr>
+        <td><strong>Detecção de ciclo na DFS</strong></td>
+        <td>Se ao visitar os vizinhos encontramos um vértice cinza (em processamento), existe uma aresta de retorno, logo há ciclo.</td>
+    </tr>
+    <tr>
+        <td><strong>Representação interna</strong></td>
+        <td>Lista de adjacência: array de listas. Cada entrada guarda pares (destino, peso). Eficiente em memória para grafos esparsos.</td>
+    </tr>
+    <tr>
+        <td><strong>Fórmula da densidade</strong></td>
+        <td>Direcionado: |E| / (|V| × (|V| − 1)). Exemplo pequeno: 12 / (5 × 4) = 0,60.</td>
+    </tr>
+    <tr>
+        <td><strong>Definição de altura</strong></td>
+        <td>Maior distância (em número de arestas) encontrada pela BFS a partir do vértice raiz s.</td>
+    </tr>
+    <tr>
+        <td><strong>Ponderado vs não ponderado</strong></td>
+        <td>A BFS ignora pesos — conta apenas arestas. Para menor peso total, usaríamos Dijkstra.</td>
+    </tr>
+    <tr>
+        <td><strong>Hub vs Centralidade</strong></td>
+        <td>Hub = vértice com maior grau total (soma de grau de entrada e saída). Centralidade de proximidade (closeness) = inverso da distância média aos demais vértices — mede quão "perto de todos" o vértice está.</td>
+    </tr>
+    <tr>
+        <td><strong>Java vs Visualização</strong></td>
+        <td>O código Java faz os cálculos e imprime os resultados no terminal. A visualização HTML reimplementa os algoritmos em JavaScript para animação interativa.</td>
+    </tr>
+    <tr>
+        <td><strong>temCiclo / tempo (arrays)</strong></td>
+        <td>São arrays de tamanho 1 usados para simular passagem por referência em Java, já que o método recursivo da DFS precisa modificar valores compartilhados.</td>
+    </tr>
+    <tr>
+        <td><strong>Formato A vs Formato B</strong></td>
+        <td>Formato A: lista de arestas (primeira linha tem 3 valores: n, m, tipo). Formato B: matriz de adjacência (primeira linha tem 2 valores: n, tipo). Detecção automática pela contagem de tokens.</td>
+    </tr>
+</table>
+
+<!-- ===== RESUMO ===== -->
+<h2>Resumo — Cronograma</h2>
+
+<table>
+    <tr>
+        <th>Fase</th>
+        <th>Conteúdo</th>
+        <th style="width: 12%; text-align: center;">Tempo</th>
+    </tr>
+    <tr>
+        <td><strong>Preparação</strong></td>
+        <td>Checklist: IntelliJ, terminal, navegador, abas de consulta</td>
+        <td style="text-align: center;">antes</td>
+    </tr>
+    <tr>
+        <td><strong>Fase 1</strong></td>
+        <td>Abertura: cenário, grafo direcionado, dois testes</td>
+        <td style="text-align: center;">~1 min</td>
+    </tr>
+    <tr>
+        <td><strong>Fase 2</strong></td>
+        <td>Execução Java: propriedades, BFS, DFS, investigativa</td>
+        <td style="text-align: center;">~3 min</td>
+    </tr>
+    <tr>
+        <td><strong>Fase 3</strong></td>
+        <td>Visualização: grafo, BFS animada, DFS, origem dinâmica</td>
+        <td style="text-align: center;">~3 min</td>
+    </tr>
+    <tr>
+        <td><strong>Fase 4</strong></td>
+        <td>Código-fonte: lista de adjacência, BFS, DFS, detecção de formato</td>
+        <td style="text-align: center;">~2 min</td>
+    </tr>
+    <tr>
+        <td><strong>Fase 5</strong></td>
+        <td>Perguntas do professor (tabela de referência acima)</td>
+        <td style="text-align: center;">variável</td>
+    </tr>
+    <tr style="font-weight: bold;">
+        <td></td>
+        <td>Total estimado (sem perguntas)</td>
+        <td style="text-align: center;">~9 min</td>
+    </tr>
+</table>
+
+</body>
+</html>

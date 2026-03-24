@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perguntas sobre o Código Java — Prova de Grafos</title>
+    <style>
+        :root {
+            --accent: #e94560;
+            --bg: #ffffff;
+            --text: #1a1a2e;
+            --code-bg: #f4f4f8;
+            --border: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+            padding: 40px 50px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8em;
+            color: var(--accent);
+            margin-bottom: 6px;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 12px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1em;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 1.35em;
+            color: var(--accent);
+            margin-top: 32px;
+            margin-bottom: 16px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .qa-block {
+            margin-bottom: 22px;
+            padding-left: 4px;
+        }
+
+        .question {
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .question em {
+            font-weight: 400;
+            color: #555;
+            font-size: 0.92em;
+        }
+
+        .answer {
+            margin-left: 18px;
+            margin-bottom: 8px;
+        }
+
+        .answer p {
+            margin-bottom: 6px;
+        }
+
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            padding: 12px 16px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.82em;
+            line-height: 1.5;
+            overflow-x: auto;
+            margin: 8px 0 10px 18px;
+            border-radius: 4px;
+        }
+
+        code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: var(--code-bg);
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 0.92em;
+        }
+
+        .page-break {
+            page-break-before: always;
+            margin-top: 0;
+        }
+
+        ul, ol {
+            margin-left: 36px;
+            margin-bottom: 6px;
+        }
+
+        li {
+            margin-bottom: 3px;
+        }
+
+        @media print {
+            body { padding: 20px 30px; font-size: 11pt; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            pre { font-size: 0.78em; padding: 8px 12px; }
+            .page-break { page-break-before: always; }
+        }
+    </style>
+</head>
+<body>
+
+<h1>Perguntas e Respostas sobre o Código Java</h1>
+<p class="subtitle">Prova Prática de Grafos — Mobilidade Urbana em Fortaleza<br>Grafo.java &amp; Main.java</p>
+
+<!-- ===== SEÇÃO 1 ===== -->
+<h2>1. Estrutura Interna do Grafo</h2>
+
+<div class="qa-block">
+    <p class="question">1.1. Qual é a estrutura de dados usada para representar o grafo internamente? Explique o tipo da variável.</p>
+    <div class="answer">
+        <p>O grafo é representado por uma <strong>lista de adjacência</strong> declarada como:</p>
+<pre>private final List&lt;int[]&gt;[] adjacencia; // cada elemento: [vizinho, peso]</pre>
+        <p>Trata-se de um <strong>array de listas</strong>. Cada posição <code>adjacencia[u]</code> contém uma <code>ArrayList&lt;int[]&gt;</code> cujos elementos são vetores de dois inteiros: o índice do vizinho e o peso da aresta. Assim, para cada vértice <code>u</code>, temos acesso direto à lista de todas as arestas que partem dele.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">1.2. Por que foi escolhida lista de adjacência em vez de matriz de adjacência?</p>
+    <div class="answer">
+        <p>Grafos de mobilidade urbana costumam ser <strong>esparsos</strong> — nem todo bairro conecta diretamente a todos os outros. A lista de adjacência consome memória proporcional a <code>O(n + m)</code>, enquanto a matriz consome <code>O(n²)</code>. No teste grande (10 vértices, 31 arestas), a matriz teria 100 células, das quais 69 seriam zero. Além disso, iterar sobre os vizinhos de um vértice é <code>O(grau)</code> na lista, contra <code>O(n)</code> na matriz.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">1.3. O programa aceita entrada em Formato B (matriz de adjacência). Se internamente o grafo usa lista, o que acontece?</p>
+    <div class="answer">
+        <p>O <code>Main.java</code> lê a matriz <code>n×n</code> completa e, em seguida, percorre-a célula a célula. Sempre que <code>matriz[i][j] != 0</code>, chama <code>grafo.adicionarAresta(i, j, peso)</code>, que insere o par na lista de adjacência. Ou seja, a matriz é <strong>lida e convertida</strong> para lista — o objeto <code>Grafo</code> nunca armazena uma matriz.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">1.4. Como o método <code>adicionarAresta</code> funciona? O que muda para grafos não direcionados?</p>
+    <div class="answer">
+<pre>public void adicionarAresta(int u, int v, int peso) {
+    adjacencia[u].add(new int[]{v, peso});
+    if (!direcionado) {
+        adjacencia[v].add(new int[]{u, peso});
+    }
+    m++;
+}</pre>
+        <p>O método sempre adiciona <code>{v, peso}</code> na lista de <code>u</code>. Se o grafo for <strong>não direcionado</strong>, adiciona também <code>{u, peso}</code> na lista de <code>v</code>, garantindo que a aresta exista nos dois sentidos. O contador <code>m</code> é incrementado uma única vez por chamada, pois conta arestas lógicas (não entradas na lista).</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">1.5. Na leitura do Formato B, existe a condição <code>if (!direcionado &amp;&amp; j &lt;= i) continue;</code>. Para que serve?</p>
+    <div class="answer">
+        <p>Em grafos não direcionados, a matriz de adjacência é simétrica: <code>matriz[i][j] == matriz[j][i]</code>. Se percorrermos todas as células, cada aresta seria adicionada duas vezes (uma por <code>(i,j)</code> e outra por <code>(j,i)</code>). Como <code>adicionarAresta</code> já cria os dois sentidos para grafos não direcionados, a condição <code>j &lt;= i</code> pula a metade inferior (incluindo a diagonal), processando apenas a <strong>metade superior</strong> da matriz e evitando duplicações.</p>
+    </div>
+</div>
+
+<!-- ===== SEÇÃO 2 ===== -->
+<h2>2. Leitura de Arquivo</h2>
+
+<div class="qa-block">
+    <p class="question">2.1. Como o programa detecta automaticamente se o arquivo está no Formato A ou no Formato B?</p>
+    <div class="answer">
+<pre>String[] partes = primeiraLinha.split("\\s+");
+if (partes.length == 3) {
+    // FORMATO A — n m tipo
+} else {
+    // FORMATO B — n tipo
+}</pre>
+        <p>A primeira linha é dividida por espaços. Se tiver <strong>3 valores</strong> (<code>n m tipo</code>), é o Formato A (lista de arestas). Se tiver <strong>2 valores</strong> (<code>n tipo</code>), é o Formato B (matriz). Essa heurística é simples e funciona porque o número de campos é sempre diferente entre os dois formatos.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">2.2. No Formato A, o que cada linha do arquivo representa?</p>
+    <div class="answer">
+        <ul>
+            <li><strong>Linha 1:</strong> <code>n m tipo</code> — número de vértices, número de arestas e tipo (<code>D</code> = direcionado, <code>U</code> = não direcionado).</li>
+            <li><strong>Linha 2:</strong> nomes dos vértices separados por espaço (ex.: <code>Centro Aldeota Meireles ...</code>).</li>
+            <li><strong>Linha 3:</strong> <code>P</code> ou <code>N</code> — indica se o grafo é ponderado ou não.</li>
+            <li><strong>Linhas seguintes:</strong> uma aresta por linha no formato <code>u v [w]</code>, onde <code>u</code> e <code>v</code> são índices e <code>w</code> é o peso (opcional, presente apenas se ponderado).</li>
+        </ul>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">2.3. O que acontece se o usuário executar o programa sem os 3 argumentos obrigatórios?</p>
+    <div class="answer">
+<pre>if (args.length &lt; 3) {
+    System.out.println("Uso: java Main &lt;arquivo_entrada&gt; &lt;vertice_s&gt; &lt;vertice_t&gt;");
+    // ... instruções de uso ...
+    return;
+}</pre>
+        <p>O programa exibe uma mensagem de uso (help) explicando os três parâmetros esperados e encerra com <code>return</code>, sem lançar exceção. Isso protege contra erros de <code>ArrayIndexOutOfBoundsException</code> ao tentar acessar <code>args[0]</code>, <code>args[1]</code> ou <code>args[2]</code>.</p>
+    </div>
+</div>
+
+<!-- ===== SEÇÃO 3 ===== -->
+<h2>3. Propriedades do Grafo</h2>
+
+<div class="qa-block">
+    <p class="question">3.1. Como o código calcula o grau de cada vértice em um grafo direcionado?</p>
+    <div class="answer">
+<pre>int[] grauEntrada = new int[n];
+int[] grauSaida  = new int[n];
+for (int u = 0; u &lt; n; u++) {
+    grauSaida[u] = adjacencia[u].size();
+    for (int[] aresta : adjacencia[u]) {
+        grauEntrada[aresta[0]]++;
+    }
+}</pre>
+        <p>O <strong>grau de saída</strong> de <code>u</code> é simplesmente o tamanho da lista <code>adjacencia[u]</code>. Para o <strong>grau de entrada</strong>, o código percorre todas as listas de adjacência e, para cada aresta <code>u → v</code>, incrementa <code>grauEntrada[v]</code>. Esse cálculo é <code>O(n + m)</code>.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">3.2. Qual é a fórmula de densidade e como é implementada?</p>
+    <div class="answer">
+        <p>Para grafos <strong>direcionados</strong>: <code>D = |E| / (|V| × (|V| − 1))</code>.</p>
+        <p>Para grafos <strong>não direcionados</strong>: <code>D = 2×|E| / (|V| × (|V| − 1))</code>.</p>
+        <p>No teste pequeno: <code>D = 12 / (5 × 4) = 12 / 20 = 0.60</code>.<br>
+           No teste grande: <code>D = 31 / (10 × 9) = 31 / 90 ≈ 0.3444</code>.</p>
+        <p>A diferença de fórmulas compensa o fato de que grafos direcionados podem ter até <code>n(n−1)</code> arcos, enquanto não direcionados podem ter no máximo <code>n(n−1)/2</code> arestas.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">3.3. Como o programa verifica a conectividade? Qual a diferença entre grafo direcionado e não direcionado?</p>
+    <div class="answer">
+        <p><strong>Não direcionado:</strong> o código faz BFS a partir de cada vértice ainda não visitado, identificando <strong>componentes conexas</strong>. Se houver apenas uma componente, o grafo é conexo.</p>
+        <p><strong>Direcionado:</strong> o código faz BFS a partir do vértice de origem <code>s</code> e lista todos os vértices <strong>alcançáveis</strong>. Exemplo: a partir de Praia de Iracema no teste grande, 7 dos 10 vértices são alcançáveis.</p>
+        <p>A abordagem é diferente porque, em grafos direcionados, alcançabilidade não é simétrica — se <code>u</code> alcança <code>v</code>, não necessariamente <code>v</code> alcança <code>u</code>.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">3.4. O que é a "altura" do grafo calculada pelo programa?</p>
+    <div class="answer">
+        <p>A altura a partir de um vértice <code>s</code> é a <strong>maior distância em número de arestas</strong> encontrada via BFS partindo de <code>s</code>. O código executa <code>bfsDistancias(s)</code> e retorna o valor máximo do array de distâncias (ignorando vértices inalcançáveis com <code>dist == -1</code>). Essa métrica indica o quão "longe" está o vértice mais distante de <code>s</code> na rede.</p>
+    </div>
+</div>
+
+<!-- PAGE BREAK entre seções 3 e 4 -->
+<div class="page-break"></div>
+
+<!-- ===== SEÇÃO 4 ===== -->
+<h2>4. BFS no Java</h2>
+
+<div class="qa-block">
+    <p class="question">4.1. Mostre e explique o método <code>bfsDistancias</code>.</p>
+    <div class="answer">
+<pre>public int[] bfsDistancias(int s) {
+    int[] dist = new int[n];
+    Arrays.fill(dist, -1);
+    dist[s] = 0;
+    Queue&lt;Integer&gt; fila = new LinkedList&lt;&gt;();
+    fila.add(s);
+    while (!fila.isEmpty()) {
+        int atual = fila.poll();
+        for (int[] viz : adjacencia[atual]) {
+            if (dist[viz[0]] == -1) {
+                dist[viz[0]] = dist[atual] + 1;
+                fila.add(viz[0]);
+            }
+        }
+    }
+    return dist;
+}</pre>
+        <p>O array <code>dist</code> é inicializado com <code>-1</code> (não visitado). A origem recebe distância <code>0</code> e é enfileirada. A cada iteração, o vértice da frente é removido (<code>poll</code>), e seus vizinhos ainda não visitados recebem <code>dist[atual] + 1</code> e entram na fila. A <code>LinkedList</code> implementa a interface <code>Queue</code>, garantindo comportamento FIFO necessário para a BFS.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">4.2. Como a BFS reconstrói o caminho entre <code>s</code> e <code>t</code>?</p>
+    <div class="answer">
+        <p>O método <code>executarBFS</code> mantém um array <code>predecessor[]</code>. Quando um vizinho <code>v</code> é descoberto a partir de <code>atual</code>, faz-se <code>predecessor[v] = atual</code>. Para reconstruir o caminho, o código parte de <code>t</code> e segue os predecessores até <code>s</code>:</p>
+<pre>List&lt;Integer&gt; caminho = new ArrayList&lt;&gt;();
+int atual = t;
+while (atual != -1) {
+    caminho.add(atual);
+    atual = predecessor[atual];
+}
+Collections.reverse(caminho);</pre>
+        <p>Esse caminho é invertido com <code>Collections.reverse</code> porque é construído de trás para frente (de <code>t</code> para <code>s</code>). O resultado é o <strong>caminho mais curto em número de arestas</strong>.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">4.3. Qual a diferença entre <code>poll()</code> e <code>add()</code> na fila da BFS?</p>
+    <div class="answer">
+        <p><code>add()</code> insere um elemento no <strong>final</strong> da fila (enqueue). <code>poll()</code> remove e retorna o elemento do <strong>início</strong> da fila (dequeue). Juntos, garantem o comportamento <strong>FIFO</strong> (First In, First Out) que é essencial para a BFS explorar os vértices nível a nível, assegurando que a distância encontrada seja sempre a menor possível em número de arestas.</p>
+    </div>
+</div>
+
+<!-- ===== SEÇÃO 5 ===== -->
+<h2>5. DFS no Java</h2>
+
+<div class="qa-block">
+    <p class="question">5.1. Mostre e explique o método <code>dfsVisita</code> com o esquema de 3 cores.</p>
+    <div class="answer">
+<pre>private void dfsVisita(int u, int[] cor, int[] descoberta, int[] termino,
+                       int[] predecessor, List&lt;Integer&gt; ordemDescoberta,
+                       boolean[] temCiclo, List&lt;String&gt; evidencias,
+                       int[] tempo, String[] nomes) {
+    cor[u] = 1; // cinza
+    descoberta[u] = ++tempo[0];
+    ordemDescoberta.add(u);
+
+    for (int[] aresta : adjacencia[u]) {
+        int v = aresta[0];
+        if (cor[v] == 0) { // branco - árvore
+            predecessor[v] = u;
+            dfsVisita(v, cor, descoberta, termino, predecessor,
+                      ordemDescoberta, temCiclo, evidencias, tempo, nomes);
+        } else if (cor[v] == 1) { // cinza - aresta de retorno (ciclo)
+            if (direcionado || predecessor[u] != v) {
+                temCiclo[0] = true;
+                evidencias.add("Aresta de retorno: " + nomes[u] + " -> " + nomes[v]);
+            }
+        }
+    }
+    cor[u] = 2; // preto
+    termino[u] = ++tempo[0];
+}</pre>
+        <p>As três cores representam o estado de cada vértice:</p>
+        <ul>
+            <li><strong>Branco (0):</strong> ainda não descoberto.</li>
+            <li><strong>Cinza (1):</strong> descoberto, em processamento (está na pilha de recursão).</li>
+            <li><strong>Preto (2):</strong> completamente processado (todos os descendentes já visitados).</li>
+        </ul>
+        <p>Quando um vértice <code>u</code> é descoberto, fica cinza. Quando todos os seus vizinhos foram explorados recursivamente, fica preto.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">5.2. Por que <code>temCiclo</code> e <code>tempo</code> são declarados como arrays de um elemento (<code>boolean[] temCiclo = {false}; int[] tempo = {0};</code>)?</p>
+    <div class="answer">
+        <p>Em Java, tipos primitivos (<code>boolean</code>, <code>int</code>) são passados <strong>por valor</strong> — alterações dentro de um método chamado não afetam a variável original. Ao usar arrays de um elemento, simula-se <strong>passagem por referência</strong>: a referência ao array é passada, e modificar <code>temCiclo[0]</code> ou <code>tempo[0]</code> dentro de <code>dfsVisita</code> altera o valor visível em <code>executarDFS</code>. Isso é necessário porque a DFS é recursiva e o tempo global e a flag de ciclo precisam ser compartilhados entre todas as chamadas.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">5.3. Como a DFS detecta ciclos? Qual a diferença entre grafos direcionados e não direcionados?</p>
+    <div class="answer">
+        <p>Um ciclo é detectado quando, durante a visita de <code>u</code>, encontra-se um vizinho <code>v</code> que está <strong>cinza</strong> (em processamento). Isso indica uma <strong>aresta de retorno</strong> (back edge), que fecha um ciclo.</p>
+        <p>Em grafos <strong>direcionados</strong>, qualquer vizinho cinza indica ciclo. Em grafos <strong>não direcionados</strong>, é necessária a condição adicional <code>predecessor[u] != v</code>, pois a aresta <code>{u, v}</code> aparece nas duas listas de adjacência — voltar ao pai direto não é ciclo, é apenas a mesma aresta vista no sentido oposto.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">5.4. Após chamar <code>dfsVisita(s, ...)</code>, o código tem um laço adicional. Para quê?</p>
+    <div class="answer">
+<pre>// DFS a partir de s
+dfsVisita(s, cor, descoberta, termino, predecessorDFS, ...);
+
+// Visitar restantes (para detectar ciclos em todo o grafo)
+for (int v = 0; v &lt; n; v++) {
+    if (cor[v] == 0) {
+        dfsVisita(v, cor, descoberta, termino, predecessorDFS, ...);
+    }
+}</pre>
+        <p>A DFS a partir de <code>s</code> pode não alcançar todos os vértices (se o grafo for desconexo ou se nem todos forem alcançáveis a partir de <code>s</code> em grafos direcionados). O laço garante que <strong>todos os vértices restantes</strong> (ainda brancos) sejam visitados, permitindo a detecção de ciclos em todo o grafo e o cálculo correto de timestamps para todos os vértices.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">5.5. O que significam os timestamps <code>d</code> (descoberta) e <code>f</code> (término)?</p>
+    <div class="answer">
+        <p>O timestamp <code>d[u]</code> registra o momento em que <code>u</code> foi <strong>descoberto</strong> (ficou cinza). O timestamp <code>f[u]</code> registra o momento em que <code>u</code> foi <strong>finalizado</strong> (ficou preto). Juntos, definem o <strong>intervalo de atividade</strong> de cada vértice. Propriedades importantes:</p>
+        <ul>
+            <li>Se <code>u</code> é ancestral de <code>v</code> na árvore DFS, então <code>d[u] &lt; d[v] &lt; f[v] &lt; f[u]</code> (os intervalos se aninham).</li>
+            <li>Se dois intervalos são disjuntos, nenhum é ancestral do outro.</li>
+            <li>Os timestamps são úteis para classificação de arestas e ordenação topológica.</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ===== SEÇÃO 6 ===== -->
+<h2>6. Parte Investigativa</h2>
+
+<div class="qa-block">
+    <p class="question">6.1. Como o código encontra os Top-3 vértices por grau (hubs)?</p>
+    <div class="answer">
+        <p>O método <code>consultaTop3Grau</code> calcula o <strong>grau total</strong> de cada vértice (saída + entrada para grafos direcionados). Para cada vértice <code>u</code>, o grau de saída é <code>adjacencia[u].size()</code>; o grau de entrada é obtido contando quantas vezes <code>u</code> aparece como destino nas listas de todos os outros vértices. Os resultados são ordenados em ordem decrescente, e os 3 primeiros são exibidos.</p>
+        <p>No teste grande, os Top-3 hubs são <strong>Aldeota</strong>, <strong>Fátima</strong> e <strong>Dionísio Torres</strong>, todos com grau total 8.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">6.2. O que é a centralidade de proximidade? Como difere dos hubs?</p>
+    <div class="answer">
+        <p>O método <code>consultaCentralidade</code> executa BFS a partir de <strong>cada vértice</strong> do grafo e calcula a <strong>distância média</strong> (em arestas) até todos os vértices alcançáveis. O vértice com menor média é o mais central.</p>
+<pre>for (int v = 0; v &lt; n; v++) {
+    int[] dist = bfsDistancias(v);
+    int soma = 0, alcancaveis = 0;
+    for (int u = 0; u &lt; n; u++) {
+        if (u != v &amp;&amp; dist[u] != -1) {
+            soma += dist[u];
+            alcancaveis++;
+        }
+    }
+    ranking[v][1] = alcancaveis &gt; 0 ? (double) soma / alcancaveis : Double.MAX_VALUE;
+}</pre>
+        <p><strong>Hubs</strong> medem a quantidade de conexões diretas (grau). <strong>Centralidade de proximidade</strong> mede a eficiência de acesso à rede como um todo — um vértice pode ter poucas conexões diretas mas estar estrategicamente posicionado. No teste grande, Aldeota, Fátima e Dionísio Torres têm o mesmo grau total (8), mas Fátima e Dionísio Torres são mais centrais com distância média de <strong>1,33</strong>, enquanto Aldeota tem distância média de <strong>1,50</strong>.</p>
+    </div>
+</div>
+
+<!-- PAGE BREAK entre seções 6 e 7 -->
+<div class="page-break"></div>
+
+<!-- ===== SEÇÃO 7 ===== -->
+<h2>7. Fluxo de Execução</h2>
+
+<div class="qa-block">
+    <p class="question">7.1. Qual é a ordem de execução do programa?</p>
+    <div class="answer">
+        <ol>
+            <li><strong>Validação dos argumentos</strong> — verifica se foram passados 3 parâmetros.</li>
+            <li><strong>Leitura do arquivo</strong> — detecta o formato (A ou B), lê vértices, arestas e pesos.</li>
+            <li><strong>Criação do grafo</strong> — instancia <code>Grafo</code> e insere todas as arestas.</li>
+            <li><strong>Propriedades fundamentais</strong> — tipo, ordem, tamanho, graus, densidade, conectividade e altura.</li>
+            <li><strong>BFS</strong> — busca em largura de <code>s</code> a <code>t</code> com caminho mínimo.</li>
+            <li><strong>DFS</strong> — busca em profundidade com timestamps e detecção de ciclos.</li>
+            <li><strong>Parte investigativa</strong> — Top-3 hubs e centralidade de proximidade.</li>
+        </ol>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">7.2. Por que o código separa <code>Main.java</code> e <code>Grafo.java</code> em vez de colocar tudo em uma classe?</p>
+    <div class="answer">
+        <p>Segue o princípio de <strong>responsabilidade única</strong> (Single Responsibility Principle). <code>Main</code> é responsável pela <strong>entrada/saída</strong>: leitura de arquivo, parsing de argumentos e orquestração da execução. <code>Grafo</code> encapsula a <strong>lógica do grafo</strong>: estrutura de dados, algoritmos (BFS, DFS) e consultas. Essa separação facilita manutenção, testes e reutilização — por exemplo, <code>Grafo</code> poderia ser usado por outro programa sem modificações.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">7.3. O projeto usa alguma biblioteca externa?</p>
+    <div class="answer">
+        <p>Não. O projeto utiliza apenas classes da <strong>biblioteca padrão do Java</strong> (<code>java.util.*</code> e <code>java.io.*</code>). Estruturas como <code>ArrayList</code>, <code>LinkedList</code>, <code>Queue</code>, <code>Arrays</code>, <code>Collections</code>, <code>BufferedReader</code> e <code>FileReader</code> são todas do JDK. Não há dependências externas, o que simplifica compilação e execução.</p>
+    </div>
+</div>
+
+<!-- ===== SEÇÃO 8 ===== -->
+<h2>8. Detalhes Técnicos</h2>
+
+<div class="qa-block">
+    <p class="question">8.1. Para que serve a anotação <code>@SuppressWarnings("unchecked")</code> no construtor?</p>
+    <div class="answer">
+<pre>@SuppressWarnings("unchecked")
+public Grafo(int n, boolean direcionado, boolean ponderado) {
+    // ...
+    this.adjacencia = new ArrayList[n];
+    // ...
+}</pre>
+        <p>Java não permite criar arrays de tipos genéricos diretamente (<code>new ArrayList&lt;int[]&gt;[n]</code> gera erro de compilação). A alternativa é criar <code>new ArrayList[n]</code> (tipo raw), o que gera um warning de <em>unchecked cast</em>. A anotação <code>@SuppressWarnings("unchecked")</code> suprime esse aviso, pois o programador garante que o array será usado corretamente com o tipo esperado. Essa é uma limitação conhecida dos generics do Java (type erasure).</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">8.2. Por que se usa <code>LinkedList</code> como fila na BFS em vez de <code>ArrayDeque</code>?</p>
+    <div class="answer">
+        <p><code>LinkedList</code> implementa a interface <code>Queue</code> e oferece <code>add()</code> e <code>poll()</code> em <code>O(1)</code>. Embora <code>ArrayDeque</code> seja geralmente mais eficiente (menor overhead de memória e melhor localidade de cache), <code>LinkedList</code> é a escolha mais tradicional e didática para implementação de BFS. Para os tamanhos dos grafos desta prova (5 a 10 vértices), a diferença de desempenho é completamente irrelevante.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">8.3. Por que o código usa <code>Arrays.fill(dist, -1)</code>?</p>
+    <div class="answer">
+        <p><code>Arrays.fill(dist, -1)</code> inicializa todas as posições do array com <code>-1</code>, que representa "não visitado" ou "inalcançável". Sem isso, o array teria valor padrão <code>0</code>, que é um valor de distância válido (a distância de <code>s</code> a si mesmo). Usar <code>-1</code> como sentinela permite distinguir claramente entre "distância zero" e "ainda não alcançado".</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">8.4. A DFS é recursiva. Existe risco de estouro da pilha de chamadas (stack overflow)?</p>
+    <div class="answer">
+        <p>A profundidade máxima da recursão é limitada pelo número de vértices do grafo. No pior caso (grafo em cadeia linear), a recursão atinge profundidade <code>n</code>. Para os grafos desta prova (5 e 10 vértices), isso é absolutamente seguro. O risco de <code>StackOverflowError</code> só se tornaria relevante para grafos com milhares ou dezenas de milhares de vértices em cadeia, onde seria necessário converter para uma versão iterativa com pilha explícita.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">8.5. Para que serve <code>Collections.reverse(caminho)</code> na reconstrução de caminhos?</p>
+    <div class="answer">
+        <p>O caminho é construído seguindo os predecessores de <code>t</code> até <code>s</code>, resultando na ordem inversa: <code>[t, ..., s]</code>. O <code>Collections.reverse</code> inverte a lista para a ordem correta: <code>[s, ..., t]</code>. Esse padrão é usado tanto na BFS quanto na DFS. É uma abordagem clássica, pois seguir predecessores naturalmente produz o caminho de trás para frente.</p>
+    </div>
+</div>
+
+<!-- ===== SEÇÃO 9 ===== -->
+<h2>9. Comparação Java vs. Visualização</h2>
+
+<div class="qa-block">
+    <p class="question">9.1. A implementação Java e a visualização HTML produzem os mesmos resultados?</p>
+    <div class="answer">
+        <p>Sim, ambos implementam os mesmos algoritmos (BFS e DFS com 3 cores) e operam sobre os mesmos grafos. A ordem de visita, distâncias e detecção de ciclos são consistentes. A diferença está na <strong>forma de apresentação</strong>: o Java imprime resultados em texto no terminal; a visualização exibe graficamente com nós, arestas e animações.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">9.2. Como cada versão obtém os dados do grafo?</p>
+    <div class="answer">
+        <p>O <strong>Java</strong> lê o grafo de um arquivo <code>.txt</code> externo, detectando o formato automaticamente e fazendo parsing linha a linha com <code>BufferedReader</code>. A <strong>visualização HTML</strong> tem os grafos embutidos diretamente no código JavaScript (hardcoded). Isso significa que, para alterar o grafo, no Java basta editar o arquivo de entrada, enquanto na visualização é preciso modificar o código-fonte.</p>
+    </div>
+</div>
+
+<div class="qa-block">
+    <p class="question">9.3. Quais funcionalidades a visualização oferece que o código Java não possui?</p>
+    <div class="answer">
+        <p>A visualização oferece <strong>animação passo a passo</strong> da BFS e DFS, com cores mudando em tempo real, controle de velocidade, botões de avanço e retrocesso, e representação gráfica dos nós e arestas. O código Java, por outro lado, produz apenas <strong>saída textual</strong> no terminal. Porém, o Java calcula propriedades adicionais (densidade, conectividade, altura, Top-3 hubs, centralidade de proximidade) que a visualização não inclui.</p>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Visualização — Grafos</title>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #1a1a2e; color: #eee; display: flex; height: 100vh; }
+
+        #sidebar {
+            width: 360px;
+            min-width: 360px;
+            background: #16213e;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        #sidebar h1 { font-size: 18px; text-align: center; color: #e94560; margin-bottom: 5px; }
+        #sidebar h2 { font-size: 13px; color: #e94560; border-bottom: 1px solid #333; padding-bottom: 4px; margin-top: 6px; }
+
+        select, button {
+            width: 100%;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        select { background: #0f3460; color: #eee; text-overflow: ellipsis; }
+        button { background: #e94560; color: #fff; font-weight: bold; transition: background 0.2s; }
+        button:hover { background: #c73650; }
+        button:disabled { background: #555; cursor: not-allowed; }
+        .btn-secondary { background: #0f3460; }
+        .btn-secondary:hover { background: #1a5276; }
+        .controls-row { display: flex; gap: 8px; }
+        .controls-row select, .controls-row button { flex: 1; }
+
+        #props, #investigativa { font-size: 12px; line-height: 1.6; }
+        #props table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+        #props td { padding: 2px 6px; border-bottom: 1px solid #222; }
+        #props td:first-child { color: #aaa; }
+        #props td:last-child { color: #fff; font-weight: bold; text-align: right; }
+
+        #log {
+            flex: 1;
+            background: #0a0a1a;
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 11px;
+            font-family: 'Consolas', monospace;
+            overflow-y: auto;
+            line-height: 1.5;
+            min-height: 120px;
+        }
+        .log-step { color: #7ec8e3; }
+        .log-visit { color: #4ade80; }
+        .log-cycle { color: #f87171; font-weight: bold; }
+        .log-path { color: #fbbf24; font-weight: bold; }
+        .log-info { color: #aaa; }
+
+        #legend { font-size: 11px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .legend-item { display: flex; align-items: center; gap: 4px; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+        #graph-container { flex: 1; position: relative; }
+        #graph { width: 100%; height: 100%; }
+
+        .speed-control { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+        .speed-control input { flex: 1; accent-color: #e94560; }
+        .speed-labels { display: flex; justify-content: space-between; font-size: 10px; color: #666; margin-top: -4px; }
+
+        #sidebar h1 + .subtitle { text-align: center; font-size: 11px; color: #888; margin-bottom: 4px; }
+
+        .select-label { font-size: 11px; color: #aaa; margin-bottom: 2px; }
+        #selectS, #selectT { font-size: 12px; padding: 8px 6px; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a1a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    </style>
+</head>
+<body>
+
+<div id="sidebar">
+    <h1>Visualização de Grafos</h1>
+    <div class="subtitle">Mobilidade Urbana — Fortaleza</div>
+
+    <h2>Caso de Teste</h2>
+    <select id="testSelect">
+        <option value="pequeno">Pequeno — 5 bairros, 12 vias</option>
+        <option value="grande">Grande — 10 bairros, 31 vias</option>
+    </select>
+
+    <h2>Origem e Destino</h2>
+    <div class="controls-row">
+        <div style="flex:1">
+            <div class="select-label">Origem (s)</div>
+            <select id="selectS"></select>
+        </div>
+        <div style="flex:1">
+            <div class="select-label">Destino (t)</div>
+            <select id="selectT"></select>
+        </div>
+    </div>
+
+    <h2>Algoritmos</h2>
+    <div class="controls-row">
+        <button id="btnBFS" onclick="runBFS()">BFS</button>
+        <button id="btnDFS" onclick="runDFS()">DFS</button>
+    </div>
+    <div class="controls-row">
+        <button id="btnReset" class="btn-secondary" onclick="resetGraph()">Resetar</button>
+    </div>
+
+    <div class="speed-control">
+        <span>Velocidade:</span>
+        <input type="range" id="speedSlider" min="100" max="2000" value="800" step="100">
+        <span id="speedLabel">800ms</span>
+    </div>
+    <div class="speed-labels"><span>Rápido</span><span>Lento</span></div>
+
+    <h2>Propriedades</h2>
+    <div id="props"></div>
+
+    <h2>Parte Investigativa</h2>
+    <div id="investigativa"></div>
+
+    <h2>Legenda</h2>
+    <div id="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#4a90d9"></div> Não visitado</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#fbbf24"></div> Descoberto</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div> Finalizado</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e94560"></div> Caminho</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f87171"></div> Ciclo</div>
+    </div>
+
+    <h2>Log</h2>
+    <div id="log"></div>
+</div>
+
+<div id="graph-container">
+    <div id="graph"></div>
+</div>
+
+<script>
+// ==================== DADOS DOS GRAFOS ====================
+const GRAFOS = {
+    pequeno: {
+        n: 5, m: 12, tipo: 'D', ponderado: true,
+        nomes: ['Centro', 'Aldeota', 'Benfica', 'Fatima', 'Meireles'],
+        arestas: [
+            [0,1,3],[1,0,3],[0,2,5],[2,0,5],[1,3,4],[3,1,4],
+            [2,1,2],[1,2,2],[2,3,6],[3,4,3],[4,3,3],[4,0,7]
+        ]
+    },
+    grande: {
+        n: 10, m: 31, tipo: 'D', ponderado: true,
+        nomes: ['Centro','Aldeota','Meireles','Benfica','Fatima','Praia_de_Iracema','Mucuripe','Varjota','Dionisio_Torres','Joaquim_Tavora'],
+        arestas: [
+            [0,1,3],[0,3,5],[3,0,5],[1,2,2],[2,1,2],[1,4,4],[4,1,4],
+            [2,5,3],[3,6,7],[6,3,7],[3,1,2],[4,5,1],[5,4,1],[4,7,6],[7,4,6],
+            [5,8,4],[8,5,4],[6,0,8],[0,6,8],[6,7,3],[7,8,2],[8,7,2],
+            [7,9,5],[9,7,5],[8,9,3],[9,8,3],[9,5,6],[2,4,2],[4,2,2],
+            [8,1,7],[1,8,7]
+        ]
+    }
+};
+
+let network, nodes, edges, currentGrafo, running = false;
+
+const testSelect = document.getElementById('testSelect');
+const selectS = document.getElementById('selectS');
+const selectT = document.getElementById('selectT');
+const speedSlider = document.getElementById('speedSlider');
+const speedLabel = document.getElementById('speedLabel');
+
+speedSlider.addEventListener('input', () => {
+    speedLabel.textContent = speedSlider.value + 'ms';
+});
+
+testSelect.addEventListener('change', () => {
+    loadGraph(testSelect.value);
+});
+
+selectS.addEventListener('change', () => {
+    if (!running) showProperties();
+});
+
+// ==================== INICIALIZAÇÃO ====================
+
+function loadGraph(key) {
+    if (running) return;
+    currentGrafo = GRAFOS[key];
+    const g = currentGrafo;
+
+    selectS.innerHTML = '';
+    selectT.innerHTML = '';
+    for (let i = 0; i < g.n; i++) {
+        const nome = g.nomes[i].replace(/_/g, ' ');
+        selectS.innerHTML += `<option value="${i}">[${i}] ${nome}</option>`;
+        selectT.innerHTML += `<option value="${i}">[${i}] ${nome}</option>`;
+    }
+    selectT.value = g.n - 1;
+
+    const nodesArr = [];
+    for (let i = 0; i < g.n; i++) {
+        nodesArr.push({
+            id: i,
+            label: g.nomes[i].replace(/_/g, '\n'),
+            title: `Vértice ${i}: ${g.nomes[i].replace(/_/g, ' ')}`,
+            color: { background: '#4a90d9', border: '#2c5f8a', highlight: { background: '#5ba3ec', border: '#2c5f8a' } },
+            font: { color: '#fff', size: 14, face: 'Segoe UI', bold: true },
+            borderWidth: 2,
+            shape: 'ellipse',
+            size: 30
+        });
+    }
+    nodes = new vis.DataSet(nodesArr);
+
+    const edgesArr = [];
+    for (let i = 0; i < g.arestas.length; i++) {
+        const [u, v, w] = g.arestas[i];
+        edgesArr.push({
+            id: i,
+            from: u,
+            to: v,
+            label: g.ponderado ? String(w) : '',
+            arrows: g.tipo === 'D' ? 'to' : '',
+            color: { color: '#555', highlight: '#888' },
+            font: { color: '#ccc', size: 12, strokeWidth: 3, strokeColor: '#1a1a2e' },
+            width: 2,
+            smooth: { type: 'curvedCW', roundness: g.tipo === 'D' ? 0.15 : 0 }
+        });
+    }
+    edges = new vis.DataSet(edgesArr);
+
+    const container = document.getElementById('graph');
+    const data = { nodes, edges };
+    const options = {
+        physics: {
+            solver: 'forceAtlas2Based',
+            forceAtlas2Based: { gravitationalConstant: -80, centralGravity: 0.01, springLength: 150, springConstant: 0.04 },
+            stabilization: { iterations: 200 }
+        },
+        interaction: { hover: true, zoomView: true, dragView: true },
+        edges: { smooth: { type: 'curvedCW', roundness: g.tipo === 'D' ? 0.15 : 0 } }
+    };
+    network = new vis.Network(container, data, options);
+
+    showProperties();
+    clearLog();
+    logMsg('Grafo carregado: ' + g.nomes.map(n => n.replace(/_/g, ' ')).join(', '), 'log-info');
+    logMsg(`Tipo: ${g.tipo === 'D' ? 'Direcionado' : 'Não-direcionado'}, ${g.ponderado ? 'Ponderado' : 'Não-ponderado'}`, 'log-info');
+    logMsg('Selecione origem/destino e clique em BFS ou DFS.', 'log-step');
+}
+
+// ==================== PROPRIEDADES ====================
+
+function showProperties() {
+    const g = currentGrafo;
+    const direcionado = g.tipo === 'D';
+
+    const grauEntrada = new Array(g.n).fill(0);
+    const grauSaida = new Array(g.n).fill(0);
+    for (const [u, v] of g.arestas) {
+        grauSaida[u]++;
+        grauEntrada[v]++;
+    }
+
+    const densidade = direcionado
+        ? g.m / (g.n * (g.n - 1))
+        : (2 * g.m) / (g.n * (g.n - 1));
+
+    const s = parseInt(selectS.value);
+    const alcance = bfsDistancias(s);
+    const alcancaveis = alcance.filter(d => d !== -1).length;
+    const altura = Math.max(...alcance.filter(d => d !== -1));
+    const nomeS = g.nomes[s].replace(/_/g, ' ');
+
+    const tipoStr = (direcionado ? 'Direcionado' : 'Não-direcionado') + ', ' + (g.ponderado ? 'Ponderado' : 'Não-ponderado');
+
+    let html = '<table>';
+    html += `<tr><td>Tipo</td><td>${tipoStr}</td></tr>`;
+    html += `<tr><td>|V| (ordem)</td><td>${g.n}</td></tr>`;
+    html += `<tr><td>|E| (tamanho)</td><td>${g.m}</td></tr>`;
+    html += `<tr><td>Densidade</td><td>${densidade.toFixed(4)}</td></tr>`;
+
+    if (direcionado) {
+        html += `<tr><td>Alcançáveis de ${nomeS}</td><td>${alcancaveis} de ${g.n}</td></tr>`;
+    } else {
+        const componentes = contarComponentes();
+        html += `<tr><td>Conexo</td><td>${componentes === 1 ? 'Sim' : 'Não (' + componentes + ' componentes)'}</td></tr>`;
+    }
+
+    html += `<tr><td>Altura(${nomeS})</td><td>${altura}</td></tr>`;
+    html += '</table>';
+
+    html += '<div style="margin-top:6px;font-size:11px;color:#aaa">';
+    for (let i = 0; i < g.n; i++) {
+        if (direcionado) {
+            html += `${g.nomes[i].replace(/_/g, ' ')}: entrada=${grauEntrada[i]}, saída=${grauSaida[i]}<br>`;
+        } else {
+            html += `${g.nomes[i].replace(/_/g, ' ')}: grau=${grauSaida[i] + grauEntrada[i]}<br>`;
+        }
+    }
+    html += '</div>';
+
+    document.getElementById('props').innerHTML = html;
+    showInvestigativa();
+}
+
+function showInvestigativa() {
+    const g = currentGrafo;
+    const s = parseInt(selectS.value);
+    const direcionado = g.tipo === 'D';
+
+    // --- Consulta 1: Top-3 hubs ---
+    const graus = [];
+    const grauEntrada = new Array(g.n).fill(0);
+    const grauSaida = new Array(g.n).fill(0);
+    for (const [u, v] of g.arestas) {
+        grauSaida[u]++;
+        grauEntrada[v]++;
+    }
+    for (let i = 0; i < g.n; i++) {
+        graus.push({ idx: i, total: grauEntrada[i] + grauSaida[i] });
+    }
+    graus.sort((a, b) => b.total - a.total);
+    const top = Math.min(3, g.n);
+
+    let html = '<div style="font-size:12px;line-height:1.6">';
+    html += '<strong style="color:#aaa">Consulta 1 — Top-3 hubs</strong><br>';
+    for (let i = 0; i < top; i++) {
+        const v = graus[i];
+        html += `  ${i+1}. ${g.nomes[v.idx].replace(/_/g, ' ')} (grau ${v.total})<br>`;
+    }
+
+    // --- Consulta 2: Centralidade de proximidade ---
+    const centralidade = [];
+    for (let v = 0; v < g.n; v++) {
+        const dist = bfsDistancias(v);
+        let soma = 0, alcCount = 0;
+        for (let u = 0; u < g.n; u++) {
+            if (u !== v && dist[u] !== -1) { soma += dist[u]; alcCount++; }
+        }
+        centralidade.push({ idx: v, media: alcCount > 0 ? soma / alcCount : Infinity });
+    }
+    centralidade.sort((a, b) => a.media - b.media);
+
+    html += '<br><strong style="color:#aaa">Consulta 2 — Centralidade de proximidade</strong><br>';
+    html += '  <span style="color:#666;font-size:11px">Menor dist. média = melhor acesso</span><br>';
+    for (let i = 0; i < g.n; i++) {
+        const c = centralidade[i];
+        const label = g.nomes[c.idx].replace(/_/g, ' ');
+        const media = c.media === Infinity ? '∞' : c.media.toFixed(2);
+        const destaque = i === 0 ? ' style="color:#4ade80;font-weight:bold"' : '';
+        html += `  <span${destaque}>${i+1}. ${label} (média ${media})</span><br>`;
+    }
+    html += '</div>';
+
+    document.getElementById('investigativa').innerHTML = html;
+}
+
+function contarComponentes() {
+    const g = currentGrafo;
+    const visitado = new Array(g.n).fill(false);
+    let componentes = 0;
+    for (let i = 0; i < g.n; i++) {
+        if (!visitado[i]) {
+            componentes++;
+            const fila = [i];
+            visitado[i] = true;
+            while (fila.length > 0) {
+                const atual = fila.shift();
+                for (const [u, v] of g.arestas) {
+                    if (u === atual && !visitado[v]) { visitado[v] = true; fila.push(v); }
+                    if (v === atual && !visitado[u]) { visitado[u] = true; fila.push(u); }
+                }
+            }
+        }
+    }
+    return componentes;
+}
+
+// ==================== UTILIDADES ====================
+
+function bfsDistancias(s) {
+    const g = currentGrafo;
+    const dist = new Array(g.n).fill(-1);
+    dist[s] = 0;
+    const fila = [s];
+    while (fila.length > 0) {
+        const atual = fila.shift();
+        for (const { v } of getAdj(atual)) {
+            if (dist[v] === -1) {
+                dist[v] = dist[atual] + 1;
+                fila.push(v);
+            }
+        }
+    }
+    return dist;
+}
+
+function getAdj(u) {
+    const g = currentGrafo;
+    const vizinhos = [];
+    for (let i = 0; i < g.arestas.length; i++) {
+        if (g.arestas[i][0] === u) {
+            vizinhos.push({ v: g.arestas[i][1], edgeId: i });
+        }
+        // Em não-direcionado, aresta bidirecional
+        if (g.tipo === 'U' && g.arestas[i][1] === u) {
+            vizinhos.push({ v: g.arestas[i][0], edgeId: i });
+        }
+    }
+    return vizinhos;
+}
+
+function nome(i) { return currentGrafo.nomes[i].replace(/_/g, ' '); }
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function getSpeed() { return parseInt(speedSlider.value); }
+
+function clearLog() { document.getElementById('log').innerHTML = ''; }
+function logMsg(msg, cls = '') {
+    const log = document.getElementById('log');
+    log.innerHTML += `<div class="${cls}">${msg}</div>`;
+    log.scrollTop = log.scrollHeight;
+}
+
+function setNodeColor(id, bg, border) {
+    nodes.update({ id, color: { background: bg, border: border || bg } });
+}
+function setEdgeColor(id, color, width) {
+    edges.update({ id, color: { color }, width: width || 3 });
+}
+
+function setRunning(state) {
+    running = state;
+    document.getElementById('btnBFS').disabled = state;
+    document.getElementById('btnDFS').disabled = state;
+    document.getElementById('btnReset').disabled = state;
+    testSelect.disabled = state;
+    selectS.disabled = state;
+    selectT.disabled = state;
+}
+
+function resetGraph() {
+    if (running) return;
+    loadGraph(testSelect.value);
+}
+
+// ==================== BFS ====================
+
+async function runBFS() {
+    if (running) return;
+    const savedS = selectS.value;
+    const savedT = selectT.value;
+    setRunning(true);
+    loadGraph(testSelect.value);
+    selectS.value = savedS;
+    selectT.value = savedT;
+    await delay(300);
+
+    const g = currentGrafo;
+    const s = parseInt(selectS.value);
+    const t = parseInt(selectT.value);
+    const dist = new Array(g.n).fill(-1);
+    const predecessor = new Array(g.n).fill(-1);
+    dist[s] = 0;
+    const fila = [s];
+
+    clearLog();
+    logMsg(`=== BFS === Origem: ${nome(s)}, Destino: ${nome(t)}`, 'log-info');
+    logMsg(`Inserindo ${nome(s)} na fila (dist=0)`, 'log-step');
+    setNodeColor(s, '#fbbf24', '#b8860b');
+
+    while (fila.length > 0) {
+        const atual = fila.shift();
+        logMsg(`Visitando: ${nome(atual)} (dist=${dist[atual]})`, 'log-visit');
+        setNodeColor(atual, '#4ade80', '#22863a');
+        await delay(getSpeed());
+
+        for (const { v, edgeId } of getAdj(atual)) {
+            if (dist[v] === -1) {
+                dist[v] = dist[atual] + 1;
+                predecessor[v] = atual;
+                fila.push(v);
+                logMsg(`  Descobriu ${nome(v)} (dist=${dist[v]})`, 'log-step');
+                setEdgeColor(edgeId, '#4ade80', 3);
+                setNodeColor(v, '#fbbf24', '#b8860b');
+                await delay(getSpeed() / 2);
+            }
+        }
+    }
+
+    logMsg('', '');
+    logMsg('Distâncias:', 'log-info');
+    for (let i = 0; i < g.n; i++) {
+        logMsg(`  ${nome(i)}: ${dist[i] === -1 ? 'inalcançável' : dist[i]}`, 'log-info');
+    }
+
+    logMsg('', '');
+    if (dist[t] === -1) {
+        logMsg(`Não existe caminho de ${nome(s)} até ${nome(t)}`, 'log-cycle');
+    } else {
+        const caminho = [];
+        let atual = t;
+        while (atual !== -1) { caminho.unshift(atual); atual = predecessor[atual]; }
+
+        logMsg(`Caminho: ${caminho.map(v => nome(v)).join(' → ')} (${dist[t]} arestas)`, 'log-path');
+
+        await delay(getSpeed());
+        for (let i = 0; i < caminho.length; i++) {
+            setNodeColor(caminho[i], '#e94560', '#b8233a');
+            if (i > 0) {
+                for (let j = 0; j < g.arestas.length; j++) {
+                    const [eu, ev] = g.arestas[j];
+                    if (eu === caminho[i-1] && ev === caminho[i]) setEdgeColor(j, '#e94560', 4);
+                    if (g.tipo === 'U' && ev === caminho[i-1] && eu === caminho[i]) setEdgeColor(j, '#e94560', 4);
+                }
+            }
+            await delay(getSpeed() / 2);
+        }
+    }
+
+    setRunning(false);
+}
+
+// ==================== DFS ====================
+
+async function runDFS() {
+    if (running) return;
+    const savedS = selectS.value;
+    const savedT = selectT.value;
+    setRunning(true);
+    loadGraph(testSelect.value);
+    selectS.value = savedS;
+    selectT.value = savedT;
+    await delay(300);
+
+    const g = currentGrafo;
+    const s = parseInt(selectS.value);
+    const t = parseInt(selectT.value);
+    const cor = new Array(g.n).fill(0);
+    const predecessor = new Array(g.n).fill(-1);
+    const descoberta = new Array(g.n).fill(0);
+    const termino = new Array(g.n).fill(0);
+    let tempo = 0;
+    const ciclos = [];
+
+    clearLog();
+    logMsg(`=== DFS === Origem: ${nome(s)}, Destino: ${nome(t)}`, 'log-info');
+
+    async function dfsVisita(u) {
+        cor[u] = 1;
+        descoberta[u] = ++tempo;
+        logMsg(`Descobriu: ${nome(u)} (d=${descoberta[u]}) [CINZA]`, 'log-visit');
+        setNodeColor(u, '#fbbf24', '#b8860b');
+        await delay(getSpeed());
+
+        for (const { v, edgeId } of getAdj(u)) {
+            if (cor[v] === 0) {
+                predecessor[v] = u;
+                setEdgeColor(edgeId, '#4ade80', 3);
+                logMsg(`  ${nome(u)} → ${nome(v)} (árvore)`, 'log-step');
+                await dfsVisita(v);
+            } else if (cor[v] === 1) {
+                if (g.tipo === 'D' || predecessor[u] !== v) {
+                    ciclos.push(`${nome(u)} → ${nome(v)}`);
+                    logMsg(`  ${nome(u)} → ${nome(v)} (RETORNO — CICLO!)`, 'log-cycle');
+                    setEdgeColor(edgeId, '#f87171', 3);
+                    await delay(getSpeed() / 2);
+                }
+            }
+        }
+
+        cor[u] = 2;
+        termino[u] = ++tempo;
+        logMsg(`Finalizou: ${nome(u)} (f=${termino[u]}) [PRETO]`, 'log-info');
+        setNodeColor(u, '#4ade80', '#22863a');
+        await delay(getSpeed() / 2);
+    }
+
+    await dfsVisita(s);
+    for (let v = 0; v < g.n; v++) {
+        if (cor[v] === 0) await dfsVisita(v);
+    }
+
+    logMsg('', '');
+    logMsg('Tempos (d/f):', 'log-info');
+    for (let i = 0; i < g.n; i++) {
+        logMsg(`  ${nome(i)}: d=${descoberta[i]}, f=${termino[i]}`, 'log-info');
+    }
+
+    logMsg('', '');
+    if (ciclos.length > 0) {
+        logMsg('CICLO DETECTADO!', 'log-cycle');
+        if (g.tipo === 'D') {
+            logMsg('Regra: aresta de retorno para vértice em estado cinza.', 'log-cycle');
+        } else {
+            logMsg('Regra: vizinho já visitado que não é o predecessor direto.', 'log-cycle');
+        }
+        for (const c of ciclos) logMsg(`  Evidência: ${c}`, 'log-cycle');
+    } else {
+        logMsg('Nenhum ciclo detectado.', 'log-info');
+    }
+
+    logMsg('', '');
+    if (predecessor[t] === -1 && t !== s) {
+        logMsg(`Não existe caminho de ${nome(s)} até ${nome(t)} via DFS`, 'log-info');
+    } else {
+        const caminho = [];
+        let atual = t;
+        while (atual !== -1) { caminho.unshift(atual); atual = predecessor[atual]; }
+        if (caminho[0] === s) {
+            logMsg(`Caminho: ${caminho.map(v => nome(v)).join(' → ')} (não necessariamente mínimo)`, 'log-path');
+            await delay(getSpeed());
+            for (let i = 0; i < caminho.length; i++) {
+                setNodeColor(caminho[i], '#e94560', '#b8233a');
+                if (i > 0) {
+                    for (let j = 0; j < g.arestas.length; j++) {
+                        const [eu, ev] = g.arestas[j];
+                        if (eu === caminho[i-1] && ev === caminho[i]) setEdgeColor(j, '#e94560', 4);
+                        if (g.tipo === 'U' && ev === caminho[i-1] && eu === caminho[i]) setEdgeColor(j, '#e94560', 4);
+                    }
+                }
+                await delay(getSpeed() / 2);
+            }
+        } else {
+            logMsg(`Não existe caminho de ${nome(s)} até ${nome(t)} via DFS`, 'log-info');
+        }
+    }
+
+    setRunning(false);
+}
+
+// ==================== INICIAR ====================
+loadGraph('pequeno');
+</script>
+
+</body>
+</html>

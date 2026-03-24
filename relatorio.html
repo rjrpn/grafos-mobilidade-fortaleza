@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório — Prova Prática de Grafos</title>
+    <style>
+        @page {
+            margin: 1.8cm 2cm;
+            size: A4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 11pt;
+            line-height: 1.55;
+            color: #1a1a2e;
+            padding: 2cm 2.5cm;
+            max-width: 210mm;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 22px;
+            border-bottom: 3px solid #e94560;
+            padding-bottom: 14px;
+        }
+
+        header h1 {
+            font-size: 18pt;
+            color: #e94560;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 10pt;
+            color: #555;
+        }
+
+        h2 {
+            font-size: 12.5pt;
+            color: #e94560;
+            margin-top: 18px;
+            margin-bottom: 6px;
+            border-left: 4px solid #e94560;
+            padding-left: 10px;
+        }
+
+        p, li { margin-bottom: 4px; }
+
+        ul {
+            margin-left: 20px;
+            margin-bottom: 8px;
+        }
+
+        li { padding-left: 2px; }
+
+        strong { color: #16213e; }
+
+        code {
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 10pt;
+            background: #f0f0f5;
+            padding: 1px 5px;
+            border-radius: 3px;
+        }
+
+        .output-box {
+            background: #1a1a2e;
+            color: #d4d4d4;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 9pt;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin: 8px 0 12px 0;
+            line-height: 1.45;
+            overflow-x: auto;
+            border-left: 4px solid #e94560;
+        }
+
+        .output-box .label {
+            color: #e94560;
+            font-weight: bold;
+            font-size: 9.5pt;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .output-box .hl { color: #e94560; }
+        .output-box .val { color: #5eead4; }
+        .output-box .dim { color: #888; }
+
+        .cmd-box {
+            background: #16213e;
+            color: #c8d6e5;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 9.5pt;
+            padding: 8px 14px;
+            border-radius: 5px;
+            margin: 6px 0 10px 0;
+        }
+
+        .cmd-box span { color: #5eead4; }
+
+        .two-col {
+            display: flex;
+            gap: 14px;
+        }
+
+        .two-col .output-box {
+            flex: 1;
+            min-width: 0;
+        }
+
+        @media print {
+            body { padding: 0; }
+            .output-box { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Relatório — Prova Prática de Grafos</h1>
+    <p>Disciplina de Grafos &bull; Cenário de Mobilidade Urbana em Fortaleza</p>
+</header>
+
+<h2>1. Cenário escolhido e justificativa</h2>
+<p>
+    <strong>Cenário:</strong> Mobilidade urbana em Fortaleza, onde os <strong>vértices</strong> representam bairros da
+    cidade e as <strong>arestas</strong> representam vias de ligação entre eles.
+</p>
+<ul>
+    <li><strong>Direcionado</strong> — permite modelar tanto vias de mão única quanto de mão dupla. Uma via bidirecional
+        é representada por duas arestas em sentidos opostos. No modelo, a maioria das vias são bidirecionais, mas
+        algumas são unidirecionais (mão única), o que cria propriedades interessantes como vértices inalcançáveis a
+        partir de certos bairros.</li>
+    <li><strong>Ponderado</strong> — vias possuem custos/distâncias distintos, refletindo a realidade das distâncias
+        ou tempos de deslocamento entre bairros.</li>
+</ul>
+
+<h2>2. Formato da entrada implementado</h2>
+<p>
+    O programa implementa <strong>ambos</strong> os formatos de entrada:
+</p>
+<ul>
+    <li><strong>Formato A</strong> — Lista de arestas: primeira linha contém <code>n m tipo</code> (3 valores).</li>
+    <li><strong>Formato B</strong> — Matriz de adjacência: primeira linha contém <code>n tipo</code> (2 valores).</li>
+</ul>
+<p>
+    A detecção é automática: 3 valores na primeira linha indica Formato A; 2 valores indica Formato B.
+    Internamente, o grafo é sempre armazenado como <strong>lista de adjacência</strong>.
+    Os testes utilizam o Formato A, ambos direcionados e ponderados:
+    <strong>pequeno</strong> (5 vértices, 12 arestas) e <strong>grande</strong> (10 vértices, 31 arestas).
+</p>
+
+<h2>3. Definição de altura</h2>
+<p>
+    A <strong>altura</strong> do grafo a partir de um vértice <em>s</em> é a maior distância
+    (em <strong>número de arestas</strong>) encontrada via BFS a partir de <em>s</em>.
+    No código, o método <code>bfsDistancias(s)</code> calcula as distâncias em arestas para todos os vértices alcançáveis,
+    e a altura é o valor máximo desse array (ignorando vértices não alcançados, marcados com &minus;1).
+</p>
+<ul>
+    <li>Grafo pequeno: <strong>altura(Centro) = 3</strong></li>
+    <li>Grafo grande: <strong>altura(Centro) = 3</strong></li>
+</ul>
+
+<h2>4. Saídas principais</h2>
+
+<div class="two-col">
+<div class="output-box">
+    <span class="label">PEQUENO (s=0 Centro, t=4 Meireles)</span>
+    <span class="hl">Propriedades:</span> Direcionado, Ponderado<br>
+    |V|=<span class="val">5</span>, |E|=<span class="val">12</span>, Densidade=<span class="val">0.6000</span><br><br>
+    <span class="hl">Alcançáveis</span> de Centro: <span class="val">5</span> de 5, Altura=<span class="val">3</span><br><br>
+    <span class="hl">BFS:</span> Centro → Aldeota → Fátima → Meireles<br>
+    <span class="dim">(3 arestas)</span><br><br>
+    <span class="hl">DFS:</span> Ciclo detectado.<br>
+    Arestas de retorno: Aldeota→Centro,<br>
+    Fátima→Aldeota, Meireles→Fátima,<br>
+    Meireles→Centro, Benfica→Centro,<br>
+    Benfica→Aldeota<br><br>
+    <span class="hl">C1 — Top-3 hubs (grau):</span><br>
+    Aldeota (<span class="val">6</span>), Centro (<span class="val">5</span>), Benfica (<span class="val">5</span>)<br><br>
+    <span class="hl">C2 — Centralidade proximidade:</span><br>
+    Aldeota (<span class="val">1.25</span>), Benfica (<span class="val">1.25</span>), Fátima (<span class="val">1.50</span>)
+</div>
+<div class="output-box">
+    <span class="label">GRANDE (s=0 Centro, t=9 J. Távora)</span>
+    <span class="hl">Propriedades:</span> Direcionado, Ponderado<br>
+    |V|=<span class="val">10</span>, |E|=<span class="val">31</span>, Densidade=<span class="val">0.3444</span><br><br>
+    <span class="hl">Alcançáveis</span> de Centro: <span class="val">10</span> de 10, Altura=<span class="val">3</span><br><br>
+    <span class="hl">BFS:</span> Centro → Aldeota → Dionísio Torres<br>
+    → Joaquim Távora <span class="dim">(3 arestas)</span><br><br>
+    <span class="hl">DFS:</span> Múltiplos ciclos detectados.<br><br>
+    <span class="hl">C1 — Top-3 hubs (grau):</span><br>
+    Aldeota (<span class="val">8</span>), Fátima (<span class="val">8</span>),<br>
+    Dionísio Torres (<span class="val">8</span>)<br><br>
+    <span class="hl">C2 — Centralidade proximidade:</span><br>
+    Fátima (<span class="val">1.33</span>), Dionísio Torres (<span class="val">1.33</span>),<br>
+    Aldeota (<span class="val">1.50</span>)<br><br>
+    <span class="hl">Destaque:</span> A partir de Praia de Iracema,<br>
+    Centro/Benfica/Mucuripe são <span class="val">inalcançáveis</span>.
+</div>
+</div>
+
+<h2>5. Consultas investigativas</h2>
+<ul>
+    <li><strong>Consulta 1 — Top-3 hubs por grau:</strong> identifica os bairros mais conectados da rede, somando
+        grau de entrada e saída. Bairros-hub são pontos estratégicos do sistema viário.</li>
+    <li><strong>Consulta 2 — Centralidade de proximidade:</strong> calcula a distância média (em arestas, via BFS)
+        de cada vértice a todos os demais alcançáveis. Quanto menor o valor, mais central é o bairro na malha urbana.</li>
+</ul>
+
+<h2>6. Como executar</h2>
+<div class="cmd-box">
+    <span>$</span> cd src<br>
+    <span>$</span> javac Grafo.java Main.java<br>
+    <span>$</span> java Main ../testes/urbano/pequeno_listaA.txt 0 4<br>
+    <span>$</span> java Main ../testes/urbano/grande_listaA.txt 0 9
+</div>
+
+</body>
+</html>
